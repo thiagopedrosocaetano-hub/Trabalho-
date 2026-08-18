@@ -1,0 +1,446 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botão Fugitivo Neon</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --cyan: #00f7ff;
+      --pink: #ff00c8;
+      --purple: #8b5cf6;
+      --bg: #05000d;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      color: white;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 247, 255, .13), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(255, 0, 200, .13), transparent 30%),
+        var(--bg);
+    }
+
+    /* Grade neon no fundo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 247, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 247, 255, .035) 1px, transparent 1px);
+      background-size: 45px 45px;
+      mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+    }
+
+    .container {
+      width: min(700px, 92vw);
+      min-height: 430px;
+      padding: 45px 30px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      border: 1px solid rgba(0, 247, 255, .35);
+      border-radius: 28px;
+
+      background: rgba(5, 0, 18, .68);
+      box-shadow:
+        0 0 25px rgba(0, 247, 255, .12),
+        inset 0 0 35px rgba(255, 0, 200, .05);
+
+      backdrop-filter: blur(12px);
+    }
+
+    .badge {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      opacity: .8;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 7vw, 58px);
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+
+      color: white;
+      text-shadow:
+        0 0 5px white,
+        0 0 15px var(--cyan),
+        0 0 35px var(--cyan);
+    }
+
+    p {
+      margin: 0;
+      color: #b9faff;
+      font-size: 16px;
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    .arena {
+      width: min(580px, 100%);
+      height: 190px;
+      margin-top: 25px;
+      position: relative;
+      border-radius: 20px;
+
+      border: 1px solid rgba(255, 0, 200, .3);
+      background: rgba(255, 0, 200, .025);
+
+      box-shadow:
+        inset 0 0 25px rgba(0, 247, 255, .05),
+        0 0 15px rgba(255, 0, 200, .05);
+    }
+
+    .arena::before {
+      content: "ÁREA DE FUGA";
+      position: absolute;
+      top: 12px;
+      left: 15px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, .2);
+    }
+
+    #runaway {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+
+      min-width: 150px;
+      padding: 16px 28px;
+
+      border: 2px solid var(--cyan);
+      border-radius: 999px;
+
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+
+      background: linear-gradient(
+        135deg,
+        rgba(0, 247, 255, .12),
+        rgba(255, 0, 200, .12)
+      );
+
+      box-shadow:
+        0 0 8px var(--cyan),
+        0 0 25px rgba(0, 247, 255, .65),
+        inset 0 0 12px rgba(0, 247, 255, .2);
+
+      cursor: pointer;
+      user-select: none;
+
+      transition:
+        left .22s cubic-bezier(.2, .8, .2, 1),
+        top .22s cubic-bezier(.2, .8, .2, 1),
+        transform .15s ease,
+        box-shadow .2s ease;
+    }
+
+    #runaway:hover {
+      box-shadow:
+        0 0 12px var(--cyan),
+        0 0 40px var(--cyan),
+        0 0 70px rgba(255, 0, 200, .5),
+        inset 0 0 15px rgba(0, 247, 255, .3);
+    }
+
+    #runaway:active {
+      transform: translate(-50%, -50%) scale(.92);
+    }
+
+    .status {
+      height: 25px;
+      margin-top: 18px;
+      color: #ff8bea;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .counter {
+      position: absolute;
+      bottom: 18px;
+      right: 22px;
+      color: rgba(255, 255, 255, .3);
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .particle {
+      position: fixed;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: particle .65s ease-out forwards;
+    }
+
+    @keyframes particle {
+      from {
+        opacity: 1;
+        transform: scale(1) translate(0, 0);
+      }
+
+      to {
+        opacity: 0;
+        transform:
+          scale(0)
+          translate(
+            var(--x),
+            var(--y)
+          );
+      }
+    }
+
+    .success {
+      animation: success .7s ease;
+    }
+
+    @keyframes success {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        min-height: 400px;
+        padding: 35px 18px;
+      }
+
+      .arena {
+        height: 210px;
+      }
+
+      #runaway {
+        min-width: 135px;
+        padding: 14px 20px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container" id="app">
+    <div class="badge">NEON // 404</div>
+
+    <h1>Me clique 👀</h1>
+
+    <p>
+      Tente clicar no botão.<br>
+      Spoiler: ele não quer ser clicado.
+    </p>
+
+    <div class="arena" id="arena">
+      <button id="runaway">Clique em mim</button>
+    </div>
+
+    <div class="status" id="status">
+      Estou esperando...
+    </div>
+
+    <div class="counter">
+      FUGAS: <span id="counter">0</span>
+    </div>
+  </main>
+
+  <script>
+    const button = document.getElementById("runaway");
+    const arena = document.getElementById("arena");
+    const status = document.getElementById("status");
+    const counterElement = document.getElementById("counter");
+    const app = document.getElementById("app");
+
+    let escapes = 0;
+
+    const messages = [
+      "Quase! 😏",
+      "Nem pensar!",
+      "Você não vai me pegar!",
+      "Muito lento! ⚡",
+      "Boa tentativa...",
+      "ERRO: botão inalcançável",
+      "Eu vi isso! 👀",
+      "Tente novamente!",
+      "HAHA! Fugi!",
+      "Você está chegando perto..."
+    ];
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createParticles(x, y) {
+      for (let i = 0; i < 8; i++) {
+        const particle = document.createElement("span");
+        particle.className = "particle";
+
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+
+        particle.style.setProperty("--x", `${random(-70, 70)}px`);
+        particle.style.setProperty("--y", `${random(-70, 70)}px`);
+
+        if (i % 2 === 0) {
+          particle.style.background = "#ff00c8";
+          particle.style.boxShadow = "0 0 12px #ff00c8";
+        }
+
+        document.body.appendChild(particle);
+
+        setTimeout(() => particle.remove(), 700);
+      }
+    }
+
+    function escapeButton(mouseX, mouseY) {
+      const arenaRect = arena.getBoundingClientRect();
+      const buttonRect = button.getBoundingClientRect();
+
+      // Área disponível para o botão fugir
+      const padding = 10;
+
+      const maxX =
+        arenaRect.width - buttonRect.width - padding;
+
+      const maxY =
+        arenaRect.height - buttonRect.height - padding;
+
+      // Posição atual relativa à arena
+      const currentX = button.offsetLeft;
+      const currentY = button.offsetTop;
+
+      let newX;
+      let newY;
+
+      // Tenta encontrar uma posição distante do mouse
+      for (let attempt = 0; attempt < 20; attempt++) {
+        newX = random(padding, Math.max(padding, maxX));
+        newY = random(padding + 20, Math.max(padding + 20, maxY));
+
+        const candidateX =
+          arenaRect.left + newX + buttonRect.width / 2;
+
+        const candidateY =
+          arenaRect.top + newY + buttonRect.height / 2;
+
+        const distance = Math.hypot(
+          candidateX - mouseX,
+          candidateY - mouseY
+        );
+
+        if (distance > 120) break;
+      }
+
+      button.style.left = `${newX + buttonRect.width / 2}px`;
+      button.style.top = `${newY + buttonRect.height / 2}px`;
+
+      escapes++;
+
+      counterElement.textContent = escapes;
+
+      status.textContent =
+        messages[Math.floor(Math.random() * messages.length)];
+
+      createParticles(
+        arenaRect.left + currentX + buttonRect.width / 2,
+        arenaRect.top + currentY + buttonRect.height / 2
+      );
+    }
+
+    // O botão foge quando o mouse chega perto.
+    arena.addEventListener("mousemove", (event) => {
+      const buttonRect = button.getBoundingClientRect();
+
+      const centerX =
+        buttonRect.left + buttonRect.width / 2;
+
+      const centerY =
+        buttonRect.top + buttonRect.height / 2;
+
+      const distance = Math.hypot(
+        event.clientX - centerX,
+        event.clientY - centerY
+      );
+
+      // Quanto menor, mais difícil clicar.
+      if (distance < 105) {
+        escapeButton(event.clientX, event.clientY);
+      }
+    });
+
+    // Também funciona em telas touch.
+    arena.addEventListener("touchstart", (event) => {
+      const touch = event.touches[0];
+
+      if (touch) {
+        escapeButton(touch.clientX, touch.clientY);
+      }
+    }, { passive: true });
+
+    // Caso alguém consiga clicar de alguma forma...
+    button.addEventListener("click", () => {
+      status.textContent = "COMO VOCÊ CONSEGUIU?! 🤯";
+
+      app.classList.remove("success");
+      void app.offsetWidth;
+      app.classList.add("success");
+
+      createParticles(
+        button.getBoundingClientRect().left,
+        button.getBoundingClientRect().top
+      );
+
+      button.textContent = "VOCÊ VENCEU!";
+
+      setTimeout(() => {
+        button.textContent = "Clique em mim";
+        escapeButton(
+          window.innerWidth / 2,
+          window.innerHeight / 2
+        );
+      }, 1000);
+    });
+
+    // Faz o botão começar em uma posição correta.
+    window.addEventListener("resize", () => {
+      button.style.left = "50%";
+      button.style.top = "55%";
+    });
+  </script>
+
+</body>
+</html>
